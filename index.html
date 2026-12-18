@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>高中生的《紅樓夢》理財大富翁 - 奢靡大觀園典藏版</title>
+<style>
+  :root { --red: #8b1e1e; --gold: #d4af37; --bg: #fbf3e4; --bg2: #efe0c4; --jade: #1b5e20; }
+  * { box-sizing: border-box; font-family: "Noto Serif TC", "Microsoft JhengHei", serif; }
+  body { margin: 0; background: radial-gradient(circle, #5c0e0e, #2b0505); color: #2b1810; display: flex; flex-direction: column; min-height: 100vh; }
+  header { background: #290404; border-bottom: 3px solid var(--gold); padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; color: #ffe082; }
+  header h1 { margin: 0; font-size: 1.3rem; letter-spacing: 2px; border: 1.5px solid var(--gold); padding: 3px 14px; background: #7a1212; border-radius: 6px; }
+  .pill { border: 1px solid var(--gold); padding: 3px 10px; border-radius: 15px; font-weight: bold; font-size: 0.9rem; margin-left: 8px; }
+  #setup-screen { position: fixed; inset: 0; background: rgba(20,3,3,0.92); z-index: 100; display: flex; justify-content: center; align-items: center; padding: 15px; }
+  .scroll-box { position: relative; background: linear-gradient(180deg, var(--bg), var(--bg2)); border: 4px solid var(--gold); border-radius: 10px; padding: 22px; max-width: 600px; width: 100%; box-shadow: 0 0 35px rgba(212,175,55,0.5); }
+  .scroll-box::before, .scroll-box::after { content: ""; position: absolute; left: -12px; right: -12px; height: 12px; background: linear-gradient(90deg, #5d4037, #d4af37, #5d4037); border-radius: 6px; }
+  .scroll-box::before { top: -8px; } .scroll-box::after { bottom: -8px; }
+  .scroll-box h2 { color: var(--red); text-align: center; margin: 0 0 12px; border-bottom: 2px double var(--gold); padding-bottom: 8px; }
+  .row { margin: 10px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .p-cfg { background: #fffdf9; border: 1.5px solid var(--gold); padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
+  input, select { padding: 5px 8px; border: 1.5px solid #a1887f; border-radius: 6px; font-size: 0.95rem; }
+  .btn { background: linear-gradient(180deg, #a81c1c, #630a0a); color: #ffe082; border: 2px solid var(--gold); padding: 9px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.15); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-jade { background: linear-gradient(180deg, #2e7d32, #144218); color: #fff; }
+  #game-container { display: none; flex: 1; padding: 10px; gap: 10px; max-width: 1620px; margin: 0 auto; width: 100%; }
+  #board-wrap { flex: 3.1; background: #240505; border: 4px solid var(--gold); border-radius: 10px; padding: 6px; display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(12, minmax(54px, 1fr)); gap: 3px; }
+  .tile { background: linear-gradient(180deg, #fffdf7, #f5e7cb); border: 1.5px solid #c59b27; border-radius: 4px; padding: 2px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; font-size: 0.72rem; position: relative; overflow: hidden; }
+  .tile.highlight { box-shadow: 0 0 10px 3px #ffe082; transform: scale(1.05); z-index: 5; border-color: #fff; }
+  .tile-tag { width: 100%; font-size: 0.62rem; font-weight: bold; color: #fff; padding: 1px 0; }
+  .t-start { background: #d4af37; color: #3b0707; } .t-deposit { background: #1565c0; } .t-bond { background: #00695c; }
+  .t-stock { background: #b71c1c; } .t-insure { background: #2e7d32; } .t-life { background: #5d4037; }
+  .t-chance { background: #ad1457; } .t-fate { background: #4527a0; } .t-exam { background: #263238; }
+  .tile-name { font-weight: bold; line-height: 1.1; }
+  .tile-price { font-size: 0.68rem; color: #6d4c41; font-weight: bold; }
+  .tokens { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; min-height: 22px; }
+  .chibi-tok { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px #000; background: #fff; }
+  #center-hub { grid-column: 2 / 15; grid-row: 2 / 12; background: radial-gradient(circle, #fdf6e3 55%, #ebd5ab 100%); border: 3px double var(--gold); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+  .decks-row { display: flex; justify-content: space-around; gap: 10px; }
+  .deck-card { flex: 1; max-width: 220px; padding: 8px; border-radius: 8px; border: 2px solid var(--gold); text-align: center; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+  .deck-chance { background: linear-gradient(135deg, #6a093b, #ad1457); }
+  .deck-fate { background: linear-gradient(135deg, #25136e, #512da8); }
+  .deck-card h4 { margin: 0 0 3px; color: #ffe082; font-size: 0.95rem; }
+  .deck-card small { font-size: 0.74rem; display: block; }
+  .action-zone { text-align: center; background: rgba(255,253,247,0.92); border: 2px solid var(--gold); border-radius: 8px; padding: 8px; }
+  #turn-banner { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.1rem; font-weight: bold; margin-bottom: 4px; }
+  .dice-stage { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 5px 0; }
+  .die-box { width: 42px; height: 42px; background: #fff; border: 2.5px solid var(--red); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: bold; color: var(--red); }
+  .die-rolling { animation: spin 0.14s infinite linear; background: #fff8e1; }
+  @keyframes spin { 0% { transform: rotate(0deg) scale(1.08); } 50% { transform: rotate(180deg) scale(0.95); } 100% { transform: rotate(360deg) scale(1.08); } }
+  #log-box { flex: 1; background: #fffdf8; border: 1.5px solid #cbb692; border-radius: 6px; padding: 6px 8px; overflow-y: auto; max-height: 140px; font-size: 0.84rem; line-height: 1.4; }
+  #side-panel { flex: 1.15; display: flex; flex-direction: column; gap: 8px; min-width: 310px; }
+  .panel-card { background: linear-gradient(180deg, var(--bg), var(--bg2)); border: 3px solid var(--gold); border-radius: 10px; padding: 10px; }
+  .panel-card h3 { margin: 0 0 8px; color: var(--red); border-bottom: 2px solid var(--gold); padding-bottom: 4px; font-size: 1.02rem; }
+  .p-card { background: #fffdf9; border: 1.5px solid #d7ccc8; border-radius: 8px; padding: 7px; margin-bottom: 6px; }
+  .p-card.active { border: 2px solid var(--red); background: #fff8e1; }
+  .p-head { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 0.95rem; }
+  .av-sm { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold); background: #fff; }
+  .p-stats { margin-top: 5px; font-size: 0.78rem; background: #f4ece0; padding: 4px; border-radius: 5px; text-align: center; font-weight: bold; }
+  .p-assets { font-size: 0.75rem; color: #5d4037; margin-top: 4px; font-weight: bold; }
+  #formula-box { flex: 1; overflow-y: auto; max-height: 310px; font-family: Consolas, monospace; font-size: 0.8rem; background: #1c1613; color: #b9f6ca; padding: 8px; border-radius: 6px; border: 1.5px solid var(--gold); line-height: 1.45; }
+  .f-item { border-bottom: 1px dashed #4e342e; padding-bottom: 4px; margin-bottom: 4px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,2,2,0.82); z-index: 200; display: flex; justify-content: center; align-items: center; padding: 15px; perspective: 1000px; }
+  .modal-box { background: linear-gradient(180deg, var(--bg), var(--bg2)); border: 4px solid var(--gold); border-radius: 12px; padding: 20px; max-width: 540px; width: 100%; box-shadow: 0 10px 30px #000; animation: flipIn 0.5s ease forwards; }
+  @keyframes flipIn { 0% { opacity: 0; transform: rotateY(-90deg) scale(0.85); } 100% { opacity: 1; transform: rotateY(0deg) scale(1); } }
+  .modal-box h3 { margin-top: 0; color: var(--red); border-bottom: 2px double var(--gold); padding-bottom: 6px; }
+  .opt-btn { display: block; width: 100%; text-align: left; padding: 9px 12px; margin: 7px 0; background: #fffdf9; border: 1.5px solid var(--gold); border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: bold; }
+  .opt-btn:hover:not(:disabled) { background: #ffe082; }
+  .fb-box { margin-top: 10px; padding: 10px; border-radius: 8px; display: none; font-size: 0.9rem; line-height: 1.45; font-weight: bold; }
+  @media (max-width: 1100px) { #game-container { flex-direction: column; } #board-wrap { overflow-x: auto; } }
+</style>
+</head>
+<body>
+<div id="app-root"></div>
+<div id="modal-root"></div>
+
+<script>
+const TILES = Array.of(
+  { name: "起點・榮國府發零用錢", type: "start", price: 500 }, { name: "福利社搶購大波露", type: "life", price: -100 },
+  { name: "銀行1年期定存", type: "deposit", price: 200 }, { name: "機會・瀟湘館詩社", type: "chance", price: 0 },
+  { name: "手搖飲珍奶買一送一", type: "life", price: -120 }, { name: "命運・理財小測驗", type: "fate", price: 0 },
+  { name: "文具店買修正帶筆記", type: "life", price: -150 }, { name: "學生平安醫療險", type: "insure", price: 150 },
+  { name: "政府10年期公債", type: "bond", price: 400 }, { name: "機會・蘅蕪苑品茗", type: "chance", price: 0 },
+  { name: "午餐便當加購大雞腿", type: "life", price: -120 }, { name: "合作社郵局定存", type: "deposit", price: 250 },
+  { name: "段考週・挑燈夜戰", type: "exam", price: 0 }, { name: "命運・金融常識考驗", type: "fate", price: 0 },
+  { name: "超商微波宵夜組合", type: "life", price: -150 }, { name: "機會・怡紅院夜宴", type: "chance", price: 0 },
+  { name: "台灣50 ETF 零股", type: "stock", price: 600 }, { name: "段考參考書與講義費", type: "life", price: -350 },
+  { name: "遺失悠遊卡重新申辦", type: "life", price: -200 }, { name: "機會・秋爽齋理家", type: "chance", price: 0 },
+  { name: "社團成發印製海報", type: "life", price: -300 }, { name: "命運・投資風險考驗", type: "fate", price: 0 },
+  { name: "超商集點兌換購物金", type: "life", price: 200 }, { name: "銀行2年期高利定存", type: "deposit", price: 300 },
+  { name: "機會・櫳翠庵雪水茶", type: "chance", price: 0 }, { name: "假日與同學看電影", type: "life", price: -350 },
+{ name: "綠色永續發展公債", type: "bond", price: 500 }, { name: "幫同學代購飲料分潤", type: "life", price: 180 },
+{ name: "命運・複利效應考驗", type: "fate", price: 0 }, { name: "意外傷害醫療保單", type: "insure", price: 200 },
+{ name: "機會・大觀園詩社", type: "chance", price: 0 }, { name: "校慶園遊會擺攤賺錢", type: "life", price: 450 },
+{ name: "社團團服與隊費繳交", type: "life", price: -400 }, { name: "高股息 ETF 零股", type: "stock", price: 800 },
+{ name: "機會・蘆雪廣聯詩", type: "chance", price: 0 }, { name: "KTV 唱跳聚餐分攤", type: "life", price: -450 },
+{ name: "命運・通膨購買力", type: "fate", price: 0 }, { name: "假日家教打工發薪日", type: "life", price: 600 },
+{ name: "數位銀行階梯定存", type: "deposit", price: 300 }, { name: "機會・省親別墅巡禮", type: "chance", price: 0 },
+{ name: "補習班模考衝刺報名", type: "life", price: -500 }, { name: "公司債穩定收益券", type: "bond", price: 600 },
+{ name: "校外教學畢旅零用金", type: "life", price: -600 }, { name: "命運・資產配置考驗", type: "fate", price: 0 },
+{ name: "機會・太虛幻境判詞", type: "chance", price: 0 }, { name: "期末全科衝刺班講義", type: "life", price: -450 },
+{ name: "台積電高成長零股", type: "stock", price: 1000 }, { name: "機會・劉姥姥遊大觀", type: "chance", price: 0 },
+{ name: "命運・終極理財挑戰", type: "fate", price: 0 }, { name: "學期末獎學金入帳", type: "life", price: 500 }
+);
+const CHANCE_BANK = Array.of(
+{ q: "《紅樓夢》第五十六回中，探春如何解決大觀園花木保養費用過高的問題？", opts: Array.of("(A) 全部砍掉改種蔬菜", "(B) 推行「承包制」交給老媽媽管理並自負盈虧", "(C) 向賈母申請更多預算"), ans: 1, exp: "將固定支出轉化為「外包承包」，不僅省下買辦費還能分紅，是現代的開源節流。", win: 500, lose: 200 },
+{ q: "王熙鳳掌管財政時，常挪用公款私下放高利貸。從現代金融角度看，這犯了什麼大忌？", opts: Array.of("(A) 流動性風險與違法挪用資金", "(B) 投資太過保守", "(C) 忘記買保險"), ans: 0, exp: "挪用公款違法，且一旦借款人違約還不出錢，自己手頭現金不足就會引發財務危機。", win: 600, lose: 300 },
+{ q: "冷子興說榮國府「外面的架子雖未甚倒，內囊卻也盡上來了」，最貼近現代家庭理財的哪種危機？", opts: Array.of("(A) 資產過多稅金太高", "(B) 固定支出遠大於收入，現金流枯竭", "(C) 股票買太多被套牢"), ans: 1, exp: "人口龐大、排場奢華，卻缺乏新收入來源，最終導致「入不敷出」。", win: 400, lose: 200 },
+{ q: "薛家開的「恆舒典」（當舖）以物品作為抵押品才借出資金，這最接近哪種金融特性？", opts: Array.of("(A) 無擔保信用貸款", "(B) 有擔保品的低風險放貸", "(C) 高風險期貨交易"), ans: 1, exp: "有實物抵押，即使借款人違約也能變賣抵押品彌補損失，風險較可控。", win: 500, lose: 300 },
+{ q: "劉姥姥受賈府資助，後來賈府敗落時傾力相救巧姐。這在理財與人生規劃中象徵什麼？", opts: Array.of("(A) 投資高風險股票", "(B) 善用資源建立「無形資產」與人生保險", "(C) 隨意揮霍零用錢"), ans: 1, exp: "在有餘力時幫助他人、累積善緣，就像為未來買了一張關鍵時刻救命的人生保單。", win: 600, lose: 300 },
+{ q: "秦可卿託夢建議王熙鳳趁富貴時多置辦田地、房產與祭祀產業，這是為了防範什麼？", opts: Array.of("(A) 怕錢放家裡被偷", "(B) 擔心「樹倒猢猻散」，透過不動產分散風險", "(C) 想要炒房賺暴利"), ans: 1, exp: "將資金轉化為「抗跌、能產生長期穩定收益的資產」，正是資產配置與分散風險的核心。", win: 700, lose: 300 },
+{ q: "賈寶玉隨手將昂貴的扇子給晴雯撕著玩。若高中生模仿這種行為，最容易陷入哪種理財陷阱？", opts: Array.of("(A) 過度保守存太多錢", "(B) 缺乏預算觀念，混淆「想要」與「需要」", "(C) 投資過度分散"), ans: 1, exp: "年輕人理財第一步是記帳與區分「需要」與「想要」，避免衝動性消費。", win: 400, lose: 200 },
+{ q: "金陵十二釵判詞中，「可嘆停機德，堪憐詠絮才。玉帶林中掛，金簪雪裡埋」分別指哪兩位人物？", opts: Array.of("(A) 薛寶釵、林黛玉", "(B) 林黛玉、薛寶釵", "(C) 賈探春、史湘雲"), ans: 0, exp: "「停機德、金簪雪裡埋」指薛寶釵；「詠絮才、玉帶林中掛（倒讀林黛玉）」指林黛玉。", win: 500, lose: 300 },
+{ q: "「機關算盡太聰明，反算了卿卿性命。」這句《紅樓夢》著名的曲詞是在感嘆哪位人物的結局？", opts: Array.of("(A) 賈元春", "(B) 王熙鳳", "(C) 秦可卿"), ans: 1, exp: "出自〈聰明累〉一曲，總結王熙鳳一生精明強幹、玩弄權術，最終卻落得家破人亡的下場。", win: 500, lose: 200 },
+{ q: "林黛玉在〈葬花吟〉中寫道：「花謝花飛花滿天，紅消香斷有誰憐？」這首詩主要抒發她怎樣的心境？", opts: Array.of("(A) 寄人籬下的孤苦與對命運無常的悲嘆", "(B) 對大觀園春天美景的讚美", "(C) 想要離家出走的決心"), ans: 0, exp: "黛玉以落花自喻，感嘆自己父母雙亡、寄人籬下，青春易逝且命運無法自主。", win: 400, lose: 200 },
+{ q: "劉姥姥在大觀園宴席上故意說出「老劉，老劉，食量大如牛，吃一個老母豬不抬頭」，惹得眾人大笑，她的真實目的是什麼？", opts: Array.of("(A) 真的非常飢餓", "(B) 刻意裝傻扮丑，討好賈母。", "(C) 聽不懂大家在說什麼"), ans: 1, exp: "劉姥姥其實大智若愚，為了家族生計，刻意配合王熙鳳與鴛鴦演戲來逗樂賈母。", win: 500, lose: 200 },
+{ q: "大觀園成立「海棠詩社」時，眾人為自己取了別號。請問「瀟湘妃子」與「蘅蕪君」分別是誰？", opts: Array.of("(A) 林黛玉、薛寶釵", "(B) 史湘雲、賈探春", "(C) 賈迎春、賈惜春"), ans: 0, exp: "黛玉住瀟湘館，號「瀟湘妃子」；寶釵住蘅蕪苑，號「蘅蕪君」。", win: 500, lose: 200 },
+{ q: "賈寶玉出生時口中銜著一塊美玉，上面刻有「莫失莫忘，仙壽恆昌」八個字。這塊玉叫什麼名字？", opts: Array.of("(A) 和氏璧", "(B) 通靈寶玉", "(C) 傳國玉璽"), ans: 1, exp: "這塊「通靈寶玉」是寶玉的命根子，前身是女媧煉石補天時遺棄在青埂峰下的頑石。", win: 400, lose: 300 },
+{ q: "《紅樓夢》中哪位金釵性格豪爽大方、不拘小節，曾有「醉臥芍藥裀」的經典名場面？", opts: Array.of("(A) 妙玉", "(B) 史湘雲", "(C) 賈惜春"), ans: 1, exp: "史湘雲心直口快、豁達開朗，在寶玉生日宴上喝醉後睡在石凳上，滿身落滿芍藥花瓣，極具美感。", win: 500, lose: 200 },
+{ q: "賈府四位小姐「元春、迎春、探春、惜春」的名字連起來讀，諧音暗示了賈府最終的什麼命運？", opts: Array.of("(A) 原應嘆息", "(B) 永遠春風", "(C) 圓滿欣喜"), ans: 0, exp: "曹雪芹擅長運用諧音雙關，「元迎探惜」即「原應嘆息」，暗示四位小姐及賈府最終的悲劇命運。", win: 600, lose: 200 },
+{ q: "櫳翠庵的妙玉招待賈母與黛玉喝茶時，曾用梅花上的雪水泡茶。下列哪句話是妙玉對品茶的看法？", opts: Array.of("(A) 一杯為品，二杯即是解渴的蠢物", "(B) 茶越濃越好喝", "(C) 喝茶一定要配大魚大肉"), ans: 0, exp: "妙玉性情孤高潔癖，認為「一杯為品，二杯即是解渴的蠢物，三杯便是飲牛飲騾了」。", win: 500, lose: 300 },
+{ q: "《紅樓夢》第三十三回「不肖種種大承笞撻」中，賈政為何暴怒痛打賈寶玉？", opts: Array.of("(A) 寶玉考試作弊被抓", "(B) 寶玉結交戲子蔣玉菡、被賈環誣告逼死金釧兒，且不務正業", "(C) 寶玉偷賣家裡的古董"), ans: 1, exp: "這場衝突展現了封建禮教（賈政）與叛逆個性（寶玉）的激烈碰撞。", win: 500, lose: 200 },
+{ q: "賈探春精明能幹、志向高遠，連王熙鳳都對她敬畏三分，大觀園眾人私下給她取了什麼綽號？", opts: Array.of("(A) 玫瑰花", "(B) 病西施", "(C) 呆霸王"), ans: 0, exp: "探春如玫瑰花般「又紅又香，無人不愛的，只是刺戳手」，形容她美麗有才華且有魄力。", win: 500, lose: 200 },
+{ q: "跛足道人唱的〈好了歌〉中：「世人都曉神仙好，惟有功名忘不了！」這首歌在全書中扮演什麼作用？", opts: Array.of("(A) 鼓勵大家努力考取功名", "(B) 點破世人執著於功名利祿，最終一場空的虛幻本質", "(C) 介紹大觀園的風景"), ans: 1, exp: "〈好了歌〉是《紅樓夢》的核心主旨之一，點出富貴榮華終究會消散，「好」便是「了」。", win: 600, lose: 300 },
+{ q: "關於《紅樓夢》的作者與成書過程，下列敘述何者正確？", opts: Array.of("(A) 全書一百二十回皆為曹雪芹一人完成", "(B) 前八十回為曹雪芹所著，後四十回一般認為由高鶚續寫", "(C) 原名《西遊記》"), ans: 1, exp: "《紅樓夢》原名《石頭記》，曹雪芹「披閱十載，增刪五次」寫成前八十回，後四十回多認為由高鶚整理續補。", win: 400, lose: 300 }
+);
+const FATE_BANK = Array.of(
+  { q: "小明把 10,000 元放進銀行「一年期定存」（利率 1.5%），但當年物價上漲率（通膨）高達 3%。一年後小明的錢發生了什麼事？", opts: Array.of("(A) 帳戶金額變多，但實際購買力變小了", "(B) 購買力大幅提升", "(C) 銀行會自動補貼差額"), ans: 0, exp: "定存本金安全，但若利率低於通膨率，錢的實質價值就會縮水。", win: 500, lose: 300 },
+  { q: "政府或大型企業為了籌措資金向大眾發行「債券」。如果你買了一張政府公債，你的身分是什麼？", opts: Array.of("(A) 政府的股東", "(B) 政府的債主（借錢給政府的人）", "(C) 政府的員工"), ans: 1, exp: "買債券是當「債主」，到期能拿回本金並領取固定利息，風險通常比股票低。", win: 500, lose: 300 },
+  { q: "小華聽信網路明牌，把所有打工存下的錢都買進同一家公司的股票（All-in）。這違反了哪項投資原則？", opts: Array.of("(A) 不要把雞蛋放在同一個籃子裡（分散風險）", "(B) 買低賣高原則", "(C) 長期持有原則"), ans: 0, exp: "單一股票波動極大，新手建議透過 ETF 分散投資一籃子好公司，降低單一公司倒閉風險。", win: 600, lose: 300 },
+  { q: "騎腳踏車上學途中不慎摔傷住院，醫藥費高達數萬元。平時購買哪種金融工具能有效轉嫁這類突發醫療支出？", opts: Array.of("(A) 意外傷害與實支實付醫療險", "(B) 高風險科技股", "(C) 短期外幣定存"), ans: 0, exp: "保險的核心功能是「低保費轉嫁大風險」，在生病或意外發生時提供醫療理賠保障。", win: 500, lose: 300, insurable: true },
+  { q: "什麼是「複利效應」（Compound Interest）？", opts: Array.of("(A) 每年只用最初的本金計算利息", "(B) 把每期賺到的利息再滾入本金，讓「利滾利」隨時間加速成長", "(C) 銀行每天固定扣手續費"), ans: 1, exp: "愛因斯坦稱複利為世界第八大奇蹟，越早開始投資，時間帶來的複利效果越驚人。", win: 600, lose: 300 },
+  { q: "市值型 ETF（如台灣50）與單一公司股票相比，最大的優勢是什麼？", opts: Array.of("(A) 保證永遠不會跌", "(B) 一次買進一籃子龍頭企業，自動分散單一公司倒閉風險", "(C) 每天都能領固定高利息"), ans: 1, exp: "ETF 追蹤指數並持有多家公司股票，能有效降低個別企業突發利空的衝擊。", win: 500, lose: 300 },
+  { q: "收到簡訊宣稱「加入飆股群組，老師帶飛保證每月獲利 50%」，這最可能是什麼？", opts: Array.of("(A) 合法券商優惠", "(B) 金融投資詐騙（高報酬零風險必為陷阱）", "(C) 政府補助方案"), ans: 1, exp: "投資界鐵律：高報酬必然伴隨高風險，凡是「保證獲利、穩賺不賠」幾乎都是詐騙。", win: 600, lose: 300 },
+  { q: "高中生在制定每月零用錢預算時，最推薦的理財順序為何？", opts: Array.of("(A) 先盡情花費，月底有剩再存起來", "(B) 收入先扣除「儲蓄與投資」，剩下的才是可支配生活費", "(C) 全部借給同學賺利息"), ans: 1, exp: "「先儲蓄、後消費」才能確保每月穩定累積第一桶金，避免成為月光族。", win: 500, lose: 300 },
+  { q: "在投資領域中，「72 法則」主要用來快速估算什麼？", opts: Array.of("(A) 股票何時會漲停", "(B) 在固定年化報酬率下，本金翻倍大約需要幾年", "(C) 銀行定存的最高上限"), ans: 1, exp: "公式為「72 ÷ 年化報酬率(%) ≈ 本金翻倍年數」，例如年報酬 6% 約需 12 年翻倍。", win: 600, lose: 300 },
+  { q: "通常情況下，金融商品的「預期報酬率」與「風險程度」呈現什麼關係？", opts: Array.of("(A) 正相關：預期報酬越高，承擔的價格波動風險也越高", "(B) 負相關：報酬越高越安全", "(C) 毫無關聯"), ans: 0, exp: "定存低風險低報酬，股票高風險高報酬，投資前需評估自身的風險承受度。", win: 500, lose: 300 },
+  { q: "為什麼銀行定存如果「提前解約」，利息通常會被打折？", opts: Array.of("(A) 銀行故意懲罰客戶", "(B) 資金未存滿約定期限，銀行需重新計算流動性成本，故依活存或打八折計息", "(C) 本金也會被沒收一半"), ans: 1, exp: "定存犧牲了資金流動性來換取較高利率，中途解約本金不會損失，但利息會縮水。", win: 500, lose: 300 },
+  { q: "股市常聽到的「牛市（多頭市場）」與「熊市（空頭市場）」分別代表什麼？", opts: Array.of("(A) 牛市代表市場樂觀上漲；熊市代表市場悲觀下跌", "(B) 牛市代表只能買農牧股", "(C) 熊市代表休市不交易"), ans: 0, exp: "牛角向上頂象徵行情走高，熊掌向下拍象徵行情走低，是金融市場最常見的術語。", win: 500, lose: 300 },
+  { q: "購買「股票」成為上市公司股東後，下列哪項不是股東可能獲得的收益來源？", opts: Array.of("(A) 股價上漲賣出賺取的資本利得", "(B) 公司賺錢發放的現金股利或股票股利", "(C) 公司保證每年退還原購買本金"), ans: 2, exp: "股票沒有到期日也不保本，價格隨市場供需與公司營運績效每日波動。", win: 500, lose: 300 },
+  { q: "定期定額投資法（例如每月固定扣款 1,000 元買 ETF）在市場下跌時有什麼好處？", opts: Array.of("(A) 價格變便宜時，同樣金額可以買到更多單位數，攤平平均成本", "(B) 系統會自動停止扣款", "(C) 立刻獲得政府退稅"), ans: 0, exp: "定期定額能克服人性追高殺低的弱點，透過長期紀律扣款微笑曲線累積部位。", win: 600, lose: 300 },
+  { q: "什麼是「緊急預備金」？一般建議至少準備多少？", opts: Array.of("(A) 準備 3 到 6 個月的必要生活費，放在高流動性的活存帳戶", "(B) 全部拿去買虛擬貨幣", "(C) 只需要準備 100 元零錢"), ans: 0, exp: "緊急預備金用來應付突發失業、生病或急用，避免被迫在股市低點賣出股票換現金。", win: 500, lose: 300 },
+  { q: "當中央銀行宣布「升息」（調高基準利率）時，對一般民眾最直接的影響是什麼？", opts: Array.of("(A) 銀行定存利息變多，但房貸與學貸的借款利息負擔也會增加", "(B) 所有商品立刻打五折", "(C) 股票保證天天漲停"), ans: 0, exp: "升息會提高資金成本，有利於存款族，但會增加貸款族的還款壓力。", win: 500, lose: 300 },
+  { q: "刷信用卡消費若每期只繳「最低應繳金額」，會產生什麼後果？", opts: Array.of("(A) 剩餘未繳金額會啟動高利率循環利息，債務像雪球般越滾越大", "(B) 銀行會贈送免費機票", "(C) 信用分數會大幅提高"), ans: 0, exp: "信用卡循環利率常高達 10%～15%，消費應量力而為並全額繳清帳單。", win: 600, lose: 300 },
+  { q: "「不要把所有雞蛋放在同一個籃子裡」這句理財名言，在實務上稱為什麼策略？", opts: Array.of("(A) 資產配置與分散投資", "(B) 槓桿融資操作", "(C) 短線當沖交易"), ans: 0, exp: "將資金分配到定存、債券、股票與保險等不同屬性工具，能有效平滑整體資產波動。", win: 500, lose: 300 },
+  { q: "打籃球時不小心扭傷腳踝需要自費物理治療，若有投保「意外醫療險」，理賠的關鍵條件是什麼？", opts: Array.of("(A) 符合「外來、突發、非疾病」的意外定義並附上診斷證明與收據", "(B) 必須住院滿一個月以上", "(C) 只有出國才理賠"), ans: 0, exp: "意外險針對非疾病引起的外來突發事故提供保障，就醫時記得保留正本收據與診斷書。", win: 500, lose: 300, insurable: true },
+  { q: "年輕人剛開始學習投資時，最應該優先投資的「第一項資產」是什麼？", opts: Array.of("(A) 自己的專業能力與金融理財知識", "(B) 借錢買高槓桿衍生性商品", "(C) 聽信小道消息買未上市股票"), ans: 0, exp: "巴菲特曾說：「最好的投資就是投資你自己。」提升本業能力與財商才是長久致富之本。", win: 600, lose: 300 }
+);
+
+function drawChibi(bg, hair, cloth, bun) {
+  const c = document.createElement('canvas'); c.width = 80; c.height = 80;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 80, 80); ctx.fillStyle = hair;
+  if (bun === 1) { ctx.beginPath(); ctx.arc(40, 14, 11, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd54f'; ctx.fillRect(32, 12, 16, 4); }
+  else if (bun === 2) { ctx.beginPath(); ctx.arc(18, 22, 10, 0, 7); ctx.arc(62, 22, 10, 0, 7); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(40, 14, 13, 0, 7); ctx.fill(); ctx.fillStyle = '#ffca28'; ctx.beginPath(); ctx.arc(40, 12, 6, 0, 7); ctx.fill(); }
+  ctx.fillStyle = cloth; ctx.beginPath(); ctx.arc(40, 82, 28, 3.14, 0); ctx.fill();
+  ctx.fillStyle = '#ffe0b2'; ctx.beginPath(); ctx.arc(40, 44, 21, 0, 7); ctx.fill();
+  ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(40, 36, 22, 3.14, 0); ctx.fill();
+  ctx.fillStyle = '#2b1810'; ctx.beginPath(); ctx.arc(32, 44, 3, 0, 7); ctx.arc(48, 44, 3, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ff8a80'; ctx.beginPath(); ctx.arc(27, 50, 3.5, 0, 7); ctx.arc(53, 50, 3.5, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#c62828'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(40, 51, 5, 0.2, 2.94); ctx.stroke();
+  return c.toDataURL();
+}
+
+const AVATARS = Array.of(
+  { name: 'Q版賈寶玉', color: '#c62828', img: drawChibi('#ffebee', '#212121', '#d32f2f', 1) },
+  { name: 'Q版林黛玉', color: '#6a1b9a', img: drawChibi('#f3e5f5', '#212121', '#8e24aa', 2) },
+  { name: 'Q版薛寶釵', color: '#1565c0', img: drawChibi('#e3f2fd', '#212121', '#1e88e5', 3) },
+  { name: 'Q版王熙鳳', color: '#d84315', img: drawChibi('#fbe9e7', '#212121', '#ef6c00', 3) },
+  { name: 'Q版史湘雲', color: '#2e7d32', img: drawChibi('#e8f5e9', '#212121', '#43a047', 1) },
+  { name: 'Q版賈探春', color: '#00695c', img: drawChibi('#e0f2f1', '#212121', '#00897b', 2) }
+);
+
+let players = Array.of(), turnIdx = 0, currentRound = 1, maxRounds = 15, secondsLeft = 1800, timerInterval = null, chanceDeck = Array.of(), fateDeck = Array.of(), isBusy = false;
+
+function el(tag, cls, txt) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+
+function buildShell() {
+  const root = document.getElementById('app-root'); root.innerHTML = '';
+  const hdr = el('header');
+  hdr.appendChild(el('h1', '', '🏮 高中生的《紅樓夢》理財大富翁'));
+  const sb = el('div');
+  const p1 = el('span', 'pill', '回合：1 / 15'); p1.id = 'round-info';
+  const p2 = el('span', 'pill', '剩餘時間：30:00'); p2.id = 'timer-info';
+  sb.appendChild(p1); sb.appendChild(p2); hdr.appendChild(sb); root.appendChild(hdr);
+
+  const setup = el('div'); setup.id = 'setup-screen';
+  const sbox = el('div', 'scroll-box');
+  sbox.appendChild(el('h2', '', '📜 大觀園理財盛會・名帖設定'));
+  const r1 = el('div', 'row');
+  r1.appendChild(el('span', '', '同行人數：'));
+  const selC = el('select'); selC.id = 'player-count';
+  Array.of(2, 3, 4).forEach(n => { const o = el('option', '', n + ' 人對局'); o.value = n; if (n === 4) o.selected = true; selC.appendChild(o); });
+  r1.appendChild(selC);
+  r1.appendChild(el('span', '', '總回合：'));
+  const inpR = el('input'); inpR.id = 'max-rounds'; inpR.type = 'number'; inpR.value = 15; inpR.style.width = '65px'; r1.appendChild(inpR);
+  r1.appendChild(el('span', '', '限時(分)：'));
+  const inpM = el('input'); inpM.id = 'game-mins'; inpM.type = 'number'; inpM.value = 30; inpM.style.width = '65px'; r1.appendChild(inpM);
+  sbox.appendChild(r1);
+
+  const hint = el('p', '', '💰 每位入園學子起始盤纏：3,000 元'); hint.style.cssText = 'color:#8b1e1e;font-weight:bold;text-align:center;margin:6px 0;'; sbox.appendChild(hint);
+  const pIn = el('div'); pIn.id = 'player-inputs'; sbox.appendChild(pIn);
+  const btnWrap = el('div'); btnWrap.style.cssText = 'text-align:center;margin-top:14px;';
+  const sBtn = el('button', 'btn', '🎲 啟程入園・開始對局'); sBtn.id = 'start-btn'; btnWrap.appendChild(sBtn); sbox.appendChild(btnWrap);
+  setup.appendChild(sbox); root.appendChild(setup);
+
+  const gc = el('div'); gc.id = 'game-container';
+  const bw = el('div'); bw.id = 'board-wrap';
+  const ch = el('div'); ch.id = 'center-hub';
+  const dr = el('div', 'decks-row');
+
+  const dc1 = el('div', 'deck-card deck-chance'); dc1.appendChild(el('h4', '', '📜 機會錦囊（紅樓智慧）'));
+  const cl = el('small', '', '剩餘：20 題'); cl.id = 'chance-left'; dc1.appendChild(cl);
+  dc1.appendChild(el('small', '', '※ 僅限行至「機會格」自動翻牌'));
+
+  const dc2 = el('div', 'deck-card deck-fate'); dc2.appendChild(el('h4', '', '💰 命運籤筒（理財知識）'));
+  const fl = el('small', '', '剩餘：20 題'); fl.id = 'fate-left'; dc2.appendChild(fl);
+  dc2.appendChild(el('small', '', '※ 僅限行至「命運格」自動翻牌'));
+
+  dr.appendChild(dc1); dr.appendChild(dc2); ch.appendChild(dr);
+
+  const az = el('div', 'action-zone');
+  const tb = el('div'); tb.id = 'turn-banner'; az.appendChild(tb);
+  const ds = el('div', 'dice-stage');
+  const d1 = el('div', 'die-box', '?'); d1.id = 'die-1';
+  const d2 = el('div', 'die-box', '?'); d2.id = 'die-2';
+  const dt = el('span', '', '雙骰合計：1 ～ 12 步'); dt.id = 'dice-text'; dt.style.cssText = 'font-weight:bold;color:#1b5e20;';
+  ds.appendChild(d1); ds.appendChild(d2); ds.appendChild(dt); az.appendChild(ds);
+  const rBtn = el('button', 'btn', '🎲 擲出雙骰前進 (1-12步)'); rBtn.id = 'roll-btn'; az.appendChild(rBtn); ch.appendChild(az);
+
+  const lb = el('div'); lb.id = 'log-box'; ch.appendChild(lb);
+  bw.appendChild(ch); gc.appendChild(bw);
+
+  const sp = el('div'); sp.id = 'side-panel';
+  const pc1 = el('div', 'panel-card'); pc1.appendChild(el('h3', '', '👑 學子身家總覽（全資產自由複購）'));
+  const pl = el('div'); pl.id = 'players-list'; pc1.appendChild(pl); sp.appendChild(pc1);
+
+  const pc2 = el('div', 'panel-card'); pc2.style.cssText = 'flex:1;display:flex;flex-direction:column;';
+  pc2.appendChild(el('h3', '', '🧮 即時帳房算式明細'));
+  const fb = el('div'); fb.id = 'formula-box'; pc2.appendChild(fb); sp.appendChild(pc2);
+  gc.appendChild(sp); root.appendChild(gc);
+}
+buildShell();
+
+function makeDeck(len) {
+const a = Array.of(); for (let k = 0; k < len; k++) a.push(k);
+for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a.at(i); a.splice(i, 1, a.at(j)); a.splice(j, 1, t); }
+return a;
+}
+function renderInputs() {
+const count = parseInt(document.getElementById('player-count').value, 10);
+const box = document.getElementById('player-inputs'); box.innerHTML = '';
+const names = Array.of('賈寶玉', '林黛玉', '薛寶釵', '王熙鳳');
+for (let i = 0; i < count; i++) {
+const row = el('div', 'p-cfg');
+const img = el('img', 'av-sm'); img.src = AVATARS.at(i).img;
+const lbl = el('span', '', '學子 ' + (i + 1) + '：'); lbl.style.fontWeight = 'bold';
+const inp = el('input'); inp.type = 'text'; inp.id = 'pname-' + i; inp.value = names.at(i); inp.maxLength = 8; inp.style.width = '110px';
+const sel = el('select'); sel.id = 'pavatar-' + i;
+AVATARS.forEach((a, idx) => { const o = el('option', '', a.name); o.value = idx; if (idx === i) o.selected = true; sel.appendChild(o); });
+sel.addEventListener('change', () => { img.src = AVATARS.at(parseInt(sel.value, 10)).img; });
+row.appendChild(img); row.appendChild(lbl); row.appendChild(inp); row.appendChild(sel); box.appendChild(row);
+}
+}
+renderInputs();
+document.getElementById('player-count').addEventListener('change', renderInputs);
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('roll-btn').addEventListener('click', rollDice);
+function startGame() {
+const count = parseInt(document.getElementById('player-count').value, 10);
+maxRounds = parseInt(document.getElementById('max-rounds').value, 10) || 15;
+secondsLeft = (parseInt(document.getElementById('game-mins').value, 10) || 30) * 60;
+players = Array.of();
+for (let i = 0; i < count; i++) {
+const name = document.getElementById('pname-' + i).value.trim() || ('學子' + (i + 1));
+const av = AVATARS.at(parseInt(document.getElementById('pavatar-' + i).value, 10));
+players.push({ id: i, name: name, avatar: av, cash: 3000, pos: 0, skip: false, deposits: Array.of(), bonds: Array.of(), stocks: Array.of(), insurances: Array.of() });
+}
+chanceDeck = makeDeck(CHANCE_BANK.length); fateDeck = makeDeck(FATE_BANK.length);
+turnIdx = 0; currentRound = 1; isBusy = false;
+document.getElementById('setup-screen').style.display = 'none';
+document.getElementById('game-container').style.display = 'flex';
+buildBoard(); updateUI();
+addLog('🏮 大觀園盛會啟幕！共 ' + count + ' 位學子各領 3,000 元盤纏入園！');
+addFormula('【入園初帳】每位學子起始現金 = 3,000 元');
+if (timerInterval) clearInterval(timerInterval);
+timerInterval = setInterval(() => {
+secondsLeft--;
+document.getElementById('timer-info').textContent = '剩餘時間：' + String(Math.floor(secondsLeft / 60)).padStart(2, '0') + ':' + String(secondsLeft % 60).padStart(2, '0');
+if (secondsLeft <= 0) endGame("時間到！自動結算總身家");
+}, 1000);
+}
+function getCoord(idx) {
+if (idx < 15) return { col: idx + 1, row: 1 };
+if (idx < 25) return { col: 15, row: idx - 13 };
+if (idx < 40) return { col: 15 - (idx - 25), row: 12 };
+return { col: 1, row: 12 - (idx - 39) };
+}
+function buildBoard() {
+const board = document.getElementById('board-wrap');
+document.querySelectorAll('.tile').forEach(e => e.remove());
+const tags = { start: Array.of('t-start', '起點'), deposit: Array.of('t-deposit', '定存'), bond: Array.of('t-bond', '公債'), stock: Array.of('t-stock', '股票'), insure: Array.of('t-insure', '保險'), life: Array.of('t-life', '日常'), chance: Array.of('t-chance', '機會'), fate: Array.of('t-fate', '命運'), exam: Array.of('t-exam', '段考') };
+TILES.forEach((t, i) => {
+const c = getCoord(i);
+const tileEl = el('div', 'tile'); tileEl.id = 'tile-' + i; tileEl.style.gridColumn = c.col; tileEl.style.gridRow = c.row;
+const ti = tags[t.type];
+const pTxt = t.price > 0 ? (t.type === 'life' || t.type === 'start' ? '+' + t.price + '元' : t.price + '元') : (t.price < 0 ? t.price + '元' : '');
+tileEl.appendChild(el('div', 'tile-tag ' + ti.at(0), i + '. ' + ti.at(1)));
+tileEl.appendChild(el('div', 'tile-name', t.name));
+tileEl.appendChild(el('div', 'tile-price', pTxt));
+const tok = el('div', 'tokens'); tok.id = 'tokens-' + i; tileEl.appendChild(tok);
+board.appendChild(tileEl);
+});
+}
+function calcAsset(p) {
+return p.deposits.reduce((s, x) => s + x.val, 0) + p.bonds.reduce((s, x) => s + x.val, 0) + p.stocks.reduce((s, x) => s + x.val, 0) + p.insurances.reduce((s, x) => s + x.val, 0);
+}
+function updateUI() {
+document.getElementById('round-info').textContent = '回合：' + currentRound + ' / ' + maxRounds;
+document.getElementById('chance-left').textContent = '剩餘：' + chanceDeck.length + ' 題';
+document.getElementById('fate-left').textContent = '剩餘：' + fateDeck.length + ' 題';
+const cur = players.at(turnIdx);
+const banner = document.getElementById('turn-banner'); banner.innerHTML = '';
+const bImg = el('img', 'av-sm'); bImg.src = cur.avatar.img;
+const bSpan = el('span', '', '輪到：' + cur.name); bSpan.style.color = cur.avatar.color;
+banner.appendChild(bImg); banner.appendChild(bSpan);
+document.getElementById('roll-btn').disabled = isBusy;
+for (let i = 0; i < TILES.length; i++) {
+const tk = document.getElementById('tokens-' + i); if (tk) tk.innerHTML = '';
+const te = document.getElementById('tile-' + i); if (te) te.classList.remove('highlight');
+}
+const at = document.getElementById('tile-' + cur.pos); if (at) at.classList.add('highlight');
+players.forEach(p => {
+const box = document.getElementById('tokens-' + p.pos);
+if (box) { const img = el('img', 'chibi-tok'); img.style.borderColor = p.avatar.color; img.title = p.name; img.src = p.avatar.img; box.appendChild(img); }
+});
+const plist = document.getElementById('players-list'); plist.innerHTML = '';
+players.forEach((p, idx) => {
+const av = calcAsset(p), tot = p.cash + av;
+const card = el('div', 'p-card' + (idx === turnIdx ? ' active' : ''));
+const head = el('div', 'p-head'); head.style.color = p.avatar.color;
+const img = el('img', 'av-sm'); img.src = p.avatar.img;
+head.appendChild(img); head.appendChild(el('span', '', p.name + '（第 ' + p.pos + ' 格）'));
+card.appendChild(head);
+card.appendChild(el('div', 'p-stats', '現金：' + p.cash + '元 ｜ 資產：' + av + '元 ｜ 總身家：' + tot + '元'));
+card.appendChild(el('div', 'p-assets', '🏦定存:' + p.deposits.length + '筆 | 📜公債:' + p.bonds.length + '張 | 📈股票:' + p.stocks.length + '檔 | 🛡️保單:' + p.insurances.length + '張'));
+plist.appendChild(card);
+});
+}
+function addLog(msg) { const b = document.getElementById('log-box'); b.insertBefore(el('div', '', '• ' + msg), b.firstChild); }
+function addFormula(txt) { const b = document.getElementById('formula-box'); b.insertBefore(el('div', 'f-item', txt), b.firstChild); }
+function rollDice() {
+if (isBusy) return;
+const p = players.at(turnIdx);
+if (p.skip) { p.skip = false; addLog('📚 ' + p.name + ' 本回合正在「段考週」挑燈夜戰，暫停一次！'); nextTurn(); return; }
+isBusy = true; updateUI();
+const d1 = document.getElementById('die-1'), d2 = document.getElementById('die-2'), dt = document.getElementById('dice-text');
+d1.classList.add('die-rolling'); d2.classList.add('die-rolling');
+const steps = Math.floor(Math.random() * 12) + 1;
+const v1 = Math.max(1, Math.min(6, Math.ceil(steps / 2))), v2 = steps - v1;
+let ticks = 0;
+const spinT = setInterval(() => {
+ticks++; d1.textContent = Math.floor(Math.random() * 6) + 1; d2.textContent = v2 === 0 ? 0 : (Math.floor(Math.random() * 6) + 1);
+if (ticks >= 7) {
+clearInterval(spinT); d1.classList.remove('die-rolling'); d2.classList.remove('die-rolling');
+d1.textContent = v1; d2.textContent = v2; dt.textContent = '擲出 【 ' + steps + ' 】 步！';
+addLog('🎲 ' + p.name + ' 擲出 ' + steps + ' 步，闊步前行！');
+let moved = 0;
+const moveT = setInterval(() => {
+moved++; p.pos = (p.pos + 1) % TILES.length; updateUI();
+if (p.pos === 0) settleLap(p);
+if (moved >= steps) { clearInterval(moveT); handleTile(p); }
+}, 140);
+}
+}, 60);
+}
+function settleLap(p) {
+const old = p.cash, sb = 500;
+const dg = Math.round(p.deposits.reduce((s, x) => s + x.val, 0) * 0.05);
+const bg = Math.round(p.bonds.reduce((s, x) => s + x.val, 0) * 0.08);
+const sr = Array.of(0, 0.05, 0.10, 0.15, 0.20).at(Math.floor(Math.random() * 5));
+const sg = Math.round(p.stocks.reduce((s, x) => s + x.val, 0) * sr);
+const ig = Math.round(p.insurances.reduce((s, x) => s + x.val, 0) * 0.05);
+const tot = sb + dg + bg + sg + ig; p.cash += tot;
+let f = '【' + p.name + ' 繞行一圈結算】' + old + ' + ' + sb + '(起點)';
+if (dg > 0) f += ' + ' + dg + '(定存5%)';
+if (bg > 0) f += ' + ' + bg + '(公債8%)';
+if (sg > 0) f += ' + ' + sg + '(股票' + Math.round(sr * 100) + '%)';
+if (ig > 0) f += ' + ' + ig + '(保險回饋5%)';
+addFormula(f + ' = ' + p.cash + ' 元');
+addLog('🎉 ' + p.name + ' 經過起點，領取零用錢與被動配息共 +' + tot + ' 元！');
+updateUI();
+}
+function handleTile(p) {
+const t = TILES.at(p.pos);
+addLog('📍 ' + p.name + ' 抵達第 ' + p.pos + ' 格【' + t.name + '】');
+if (t.type === 'start') finishStep();
+else if (t.type === 'exam') { p.skip = true; addLog('📝 ' + p.name + ' 進入段考週，下回合需暫停一次！'); finishStep(); }
+else if (t.type === 'life') { applyCash(p, t.price, t.name, t.price < 0); finishStep(); }
+else if (t.type === 'chance') openQuiz('chance', p);
+else if (t.type === 'fate') openQuiz('fate', p);
+else openInvest(p, t);
+}
+function applyCash(p, delta, reason, canIns) {
+const old = p.cash; let act = delta, note = '';
+if (delta < 0 && canIns && p.insurances.length > 0) { const saved = Math.round(Math.abs(delta) * 0.8); act = delta + saved; note = ' + ' + saved + '(保單理賠80%)'; }
+p.cash += act;
+const s = act >= 0 ? '+ ' + act : '- ' + Math.abs(act);
+addFormula('【' + p.name + '・' + reason + '】' + old + ' ' + (delta < 0 && note ? '- ' + Math.abs(delta) + note : s) + ' = ' + p.cash + ' 元');
+addLog('💸 ' + p.name + ' 因「' + reason + '」資金變動 ' + (act >= 0 ? '+' : '') + act + ' 元');
+updateUI();
+}
+function showModal(title, fn) {
+const root = document.getElementById('modal-root'); root.innerHTML = '';
+const bg = el('div', 'modal-bg'), box = el('div', 'modal-box');
+box.appendChild(el('h3', '', title)); fn(box, () => { root.innerHTML = ''; });
+bg.appendChild(box); root.appendChild(bg);
+}
+function openInvest(p, t) {
+const names = { deposit: '銀行定存（單圈固定+5%利息）', bond: '政府公債（單圈固定+8%配息）', stock: '優質股票（單圈0%~20%浮動股利）', insure: '醫療意外險（負面扣款折抵80%＋單圈5%回饋）' };
+showModal('💰 理財投資格：' + t.name, (box, close) => {
+const desc = el('p'); desc.style.lineHeight = '1.6'; box.appendChild(desc);
+const btns = el('div'); btns.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin-top:15px;'; box.appendChild(btns);
+const ok = p.cash >= t.price;
+desc.textContent = '商品類型：' + names[t.type] + ' ｜ 申購價格：' + t.price + ' 元（目前現金：' + p.cash + ' 元）｜ ✨ 本標的開放所有學子自由重複申購！';
+const b1 = el('button', 'btn', '暫不購買'); b1.style.background = '#5d4037'; b1.addEventListener('click', () => { close(); finishStep(); });
+const b2 = el('button', 'btn btn-jade', ok ? '確認申購' : '現金不足'); b2.disabled = !ok; b2.addEventListener('click', () => { buyAsset(p.pos); close(); finishStep(); });
+btns.appendChild(b1); btns.appendChild(b2);
+});
+}
+function buyAsset(idx) {
+const p = players.at(turnIdx), t = TILES.at(idx); if (p.cash < t.price) return;
+const old = p.cash; p.cash -= t.price;
+const it = { name: t.name, val: t.price, tileIdx: idx };
+if (t.type === 'deposit') p.deposits.push(it);
+if (t.type === 'bond') p.bonds.push(it);
+if (t.type === 'stock') p.stocks.push(it);
+if (t.type === 'insure') p.insurances.push(it);
+addFormula('【' + p.name + '・申購' + t.name + '】' + old + ' - ' + t.price + ' = ' + p.cash + ' 元');
+addLog('✅ ' + p.name + ' 花費 ' + t.price + ' 元買入【' + t.name + '】！');
+updateUI();
+}
+function openQuiz(kind, p) {
+const isC = kind === 'chance';
+let deck = isC ? chanceDeck : fateDeck;
+const bank = isC ? CHANCE_BANK : FATE_BANK;
+if (deck.length === 0) { deck = makeDeck(bank.length); if (isC) chanceDeck = deck; else fateDeck = deck; }
+const qData = Object.assign({}, bank.at(deck.pop()), { kind: kind, player: p });
+updateUI();
+showModal(isC ? '📜 機會卡・《紅樓夢》文學理財智慧' : '💰 命運卡・高中生金融理財知識', (box, close) => {
+const qEl = el('p', '', qData.q); qEl.style.cssText = 'font-weight:bold;font-size:1.05rem;'; box.appendChild(qEl);
+const oBox = el('div'); box.appendChild(oBox);
+const fb = el('div', 'fb-box'); box.appendChild(fb);
+const ft = el('div'); ft.style.cssText = 'text-align:right;margin-top:12px;'; box.appendChild(ft);
+const cBtn = el('button', 'btn', '確認並繼續'); cBtn.style.display = 'none'; cBtn.addEventListener('click', () => { close(); finishStep(); }); ft.appendChild(cBtn);
+const btns = Array.of();
+qData.opts.forEach((opt, i) => {
+const b = el('button', 'opt-btn', opt);
+b.addEventListener('click', () => {
+btns.forEach(x => { x.disabled = true; });
+fb.style.display = 'block';
+if (i === qData.ans) {
+fb.style.background = '#e8f5e9'; fb.style.border = '1.5px solid #2e7d32';
+fb.textContent = '✅ 答對了！獲得獎金 +' + qData.win + ' 元 ｜ 解析：' + qData.exp;
+applyCash(qData.player, qData.win, isC ? '機會卡答對' : '命運卡答對', false);
+} else {
+fb.style.background = '#ffebee'; fb.style.border = '1.5px solid #c62828';
+fb.textContent = '❌ 答錯了！扣除 ' + qData.lose + ' 元（正解為 ' + qData.opts.at(qData.ans) + '）｜ 解析：' + qData.exp;
+applyCash(qData.player, -qData.lose, isC ? '機會卡答錯' : '命運卡答錯', !!qData.insurable);
+}
+cBtn.style.display = 'inline-block';
+});
+btns.push(b); oBox.appendChild(b);
+});
+});
+}
+function finishStep() { isBusy = false; nextTurn(); }
+function nextTurn() {
+turnIdx++;
+if (turnIdx >= players.length) { turnIdx = 0; currentRound++; if (currentRound > maxRounds) { endGame("已達成設定總回合數！"); return; } }
+updateUI();
+}
+function endGame(reason) {
+if (timerInterval) clearInterval(timerInterval);
+const ranked = players.map(p => {
+const av = calcAsset(p), tot = p.cash + av;
+let title = "大觀園見習理財生";
+if (p.stocks.length >= 2) title = "高風險大觀園股神";
+else if (p.deposits.length + p.bonds.length >= 3) title = "穩健定存公債大師";
+else if (p.insurances.length >= 2) title = "周全風險防禦達人";
+else if (tot >= 10000) title = "榮國府首席大掌櫃";
+return Object.assign({}, p, { av: av, tot: tot, title: title });
+}).sort((a, b) => b.tot - a.tot);
+showModal('🏆 大觀園理財盛會・最終結算', (box) => {
+const r = el('p', '', '結算原因：' + reason); r.style.cssText = 'font-weight:bold;color:#8b1e1e;'; box.appendChild(r);
+ranked.forEach((p, idx) => {
+const row = el('div');
+row.style.cssText = 'background:#fff;border:2px solid ' + (idx === 0 ? '#d4af37' : '#ccc') + ';border-radius:8px;padding:10px;margin-bottom:8px;font-weight:bold;display:flex;align-items:center;gap:10px;';
+const img = el('img', 'av-sm'); img.src = p.avatar.img;
+const txt = el('span', '', (idx === 0 ? '👑 第 1 名' : '第 ' + (idx + 1) + ' 名') + '：' + p.name + '【' + p.title + '】｜ 現金：' + p.cash + ' 元 ＋ 資產：' + p.av + ' 元 ＝ 總身家 ' + p.tot + ' 元');
+row.appendChild(img); row.appendChild(txt); box.appendChild(row);
+});
+const ft = el('div'); ft.style.cssText = 'text-align:center;margin-top:14px;';
+const rb = el('button', 'btn', '🔄 重新開局'); rb.addEventListener('click', () => location.reload());
+ft.appendChild(rb); box.appendChild(ft);
+});
+}
+</script>
+</html>
+</body>
